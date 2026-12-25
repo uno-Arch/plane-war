@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>星球大战：银河飞鹰</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="error-display" style="display:none;position:fixed;top:0;left:0;right:0;background:#ff3366;color:#fff;padding:10px;z-index:9999;text-align:center;font-family:monospace;"></div>
+    <div id="debug-panel" style="position:fixed;bottom:10px;left:10px;background:rgba(0,0,0,0.8);color:#0f0;padding:8px 12px;font-family:monospace;font-size:12px;z-index:9998;border-radius:4px;max-width:300px;">
+        <div id="debug-status">初始化中...</div>
+    </div>
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+
+        <div id="hud" class="hidden">
+            <div class="hud-top">
+                <div class="hud-left">
+                    <div class="lives" id="lives"></div>
+                </div>
+                <div class="hud-center">
+                    <div class="stage-info" id="stage-info">STAGE 1-1</div>
+                    <div class="boss-bar" id="boss-bar">
+                        <div class="boss-bar-bg"></div>
+                        <div class="boss-bar-fill" id="boss-bar-fill"></div>
+                        <div class="boss-bar-label" id="boss-bar-label">BOSS</div>
+                    </div>
+                </div>
+                <div class="hud-right">
+                    <div class="score" id="score">0</div>
+                    <div class="combo" id="combo"></div>
+                </div>
+            </div>
+            <div class="hud-bottom">
+                <div class="hud-bottom-left">
+                    <div class="bomb-count" id="bomb-count">💣 3</div>
+                    <div class="buffs" id="buffs"></div>
+                </div>
+                <div class="hud-bottom-right">
+                    <div class="skill-btn" id="skill-btn">
+                        <div class="skill-icon">⚡</div>
+                        <div class="skill-cd" id="skill-cd"></div>
+                    </div>
+                </div>
+            </div>
+            <button class="pause-btn" id="pause-btn">⏸</button>
+        </div>
+
+        <div id="main-menu" class="menu-screen">
+            <div class="title-container">
+                <h1 class="game-title">星球大战</h1>
+                <h2 class="game-subtitle">银河飞鹰</h2>
+                <div class="title-decor left"></div>
+                <div class="title-decor right"></div>
+            </div>
+            <div class="menu-buttons">
+                <button class="menu-btn" data-action="start" onclick="console.log('内联点击测试: start'); if (typeof debugLog === 'function') debugLog('👉 内联点击: start');">
+                    <span class="btn-icon">▶</span>
+                    <span class="btn-text">开始游戏</span>
+                </button>
+                <button class="menu-btn" data-action="ship">
+                    <span class="btn-icon">🚀</span>
+                    <span class="btn-text">战机选择</span>
+                </button>
+                <button class="menu-btn" data-action="modes">
+                    <span class="btn-icon">🎮</span>
+                    <span class="btn-text">游戏模式</span>
+                </button>
+                <button class="menu-btn" data-action="rank">
+                    <span class="btn-icon">🏆</span>
+                    <span class="btn-text">排行榜</span>
+                </button>
+                <button class="menu-btn" data-action="settings">
+                    <span class="btn-icon">⚙</span>
+                    <span class="btn-text">设置</span>
+                </button>
+            </div>
+            <div class="version">v1.0.0</div>
+        </div>
+
+        <div id="ship-select" class="menu-screen hidden">
+            <h2 class="menu-title">战机选择</h2>
+            <div class="ship-selector">
+                <div class="ship-list" id="ship-list"></div>
+                <div class="ship-detail" id="ship-detail">
+                    <div class="ship-preview" id="ship-preview"></div>
+                    <div class="ship-name" id="ship-name">千年隼</div>
+                    <div class="ship-type" id="ship-type">传奇货船</div>
+                    <div class="ship-stats" id="ship-stats"></div>
+                    <div class="ship-desc" id="ship-desc"></div>
+                </div>
+            </div>
+            <div class="menu-bottom">
+                <button class="menu-btn secondary" data-action="back-to-menu">返回</button>
+                <button class="menu-btn primary" data-action="confirm-ship">确认选择</button>
+            </div>
+        </div>
+
+        <div id="mode-select" class="menu-screen hidden">
+            <h2 class="menu-title">游戏模式</h2>
+            <div class="mode-list">
+                <div class="mode-card" data-mode="story">
+                    <div class="mode-icon">📖</div>
+                    <div class="mode-name">剧情闯关</div>
+                    <div class="mode-desc">5大关卡，挑战终极BOSS</div>
+                </div>
+                <div class="mode-card" data-mode="endless">
+                    <div class="mode-icon">♾</div>
+                    <div class="mode-name">无尽模式</div>
+                    <div class="mode-desc">无限波次，挑战最高分</div>
+                </div>
+                <div class="mode-card" data-mode="boss">
+                    <div class="mode-icon">👾</div>
+                    <div class="mode-name">BOSS挑战</div>
+                    <div class="mode-desc">直接挑战巨型BOSS</div>
+                </div>
+            </div>
+            <div class="menu-bottom">
+                <button class="menu-btn secondary" data-action="back-to-menu">返回</button>
+            </div>
+        </div>
+
+        <div id="stage-select" class="menu-screen hidden">
+            <h2 class="menu-title">关卡选择</h2>
+            <div class="stage-list" id="stage-list"></div>
+            <div class="menu-bottom">
+                <button class="menu-btn secondary" data-action="back-to-modes">返回</button>
+            </div>
+        </div>
+
+        <div id="rank-screen" class="menu-screen hidden">
+            <h2 class="menu-title">排行榜</h2>
+            <div class="rank-tabs">
+                <button class="rank-tab active" data-rank="endless">无尽模式</button>
+                <button class="rank-tab" data-rank="boss">BOSS挑战</button>
+            </div>
+            <div class="rank-list" id="rank-list"></div>
+            <div class="menu-bottom">
+                <button class="menu-btn secondary" data-action="back-to-menu">返回</button>
+            </div>
+        </div>
+
+        <div id="settings-screen" class="menu-screen hidden">
+            <h2 class="menu-title">设置</h2>
+            <div class="settings-list">
+                <div class="setting-item">
+                    <span class="setting-label">音效</span>
+                    <div class="setting-toggle" id="toggle-sfx">
+                        <div class="toggle-knob"></div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label">音乐</span>
+                    <div class="setting-toggle" id="toggle-bgm">
+                        <div class="toggle-knob"></div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label">粒子特效</span>
+                    <div class="setting-toggle active" id="toggle-particle">
+                        <div class="toggle-knob"></div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label">扫描线效果</span>
+                    <div class="setting-toggle" id="toggle-scanline">
+                        <div class="toggle-knob"></div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label">震动反馈</span>
+                    <div class="setting-toggle active" id="toggle-vibrate">
+                        <div class="toggle-knob"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-bottom">
+                <button class="menu-btn secondary" data-action="back-to-menu">返回</button>
+            </div>
+        </div>
+
+        <div id="pause-menu" class="menu-screen hidden">
+            <h2 class="menu-title">游戏暂停</h2>
+            <div class="menu-buttons">
+                <button class="menu-btn" data-action="resume">
+                    <span class="btn-icon">▶</span>
+                    <span class="btn-text">继续游戏</span>
+                </button>
+                <button class="menu-btn" data-action="restart">
+                    <span class="btn-icon">🔄</span>
+                    <span class="btn-text">重新开始</span>
+                </button>
+                <button class="menu-btn" data-action="quit">
+                    <span class="btn-icon">🏠</span>
+                    <span class="btn-text">返回主菜单</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="gameover-screen" class="menu-screen hidden">
+            <h2 class="menu-title gameover-title" id="gameover-title">GAME OVER</h2>
+            <div class="result-stats">
+                <div class="result-item">
+                    <span class="result-label">最终得分</span>
+                    <span class="result-value" id="final-score">0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">击杀敌机</span>
+                    <span class="result-value" id="final-kills">0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">最大连击</span>
+                    <span class="result-value" id="final-combo">0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">存活时间</span>
+                    <span class="result-value" id="final-time">0s</span>
+                </div>
+            </div>
+            <div class="new-record hidden" id="new-record">🏆 新纪录！</div>
+            <div class="menu-buttons">
+                <button class="menu-btn" data-action="retry">
+                    <span class="btn-icon">🔄</span>
+                    <span class="btn-text">再来一局</span>
+                </button>
+                <button class="menu-btn" data-action="quit">
+                    <span class="btn-icon">🏠</span>
+                    <span class="btn-text">返回主菜单</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="stage-clear" class="menu-screen hidden">
+            <h2 class="menu-title clear-title">MISSION COMPLETE</h2>
+            <p class="force-quote">May the Force be with you</p>
+            <p class="force-quote-cn">愿原力与你同在</p>
+            <div class="result-stats">
+                <div class="result-item">
+                    <span class="result-label">关卡得分</span>
+                    <span class="result-value" id="stage-score">0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">击杀敌机</span>
+                    <span class="result-value" id="stage-kills">0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">最大连击</span>
+                    <span class="result-value" id="stage-combo">0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">评级</span>
+                    <span class="result-value rank-s" id="stage-rank">S</span>
+                </div>
+            </div>
+            <div class="menu-buttons">
+                <button class="menu-btn" data-action="next-stage">
+                    <span class="btn-icon">▶</span>
+                    <span class="btn-text">下一关</span>
+                </button>
+                <button class="menu-btn" data-action="quit">
+                    <span class="btn-icon">🏠</span>
+                    <span class="btn-text">返回主菜单</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="boss-warning" class="boss-warning hidden">
+            <div class="warning-text">WARNING</div>
+            <div class="warning-sub">BOSS APPROACHING</div>
+        </div>
+
+        <div id="mobile-controls" class="mobile-controls hidden">
+            <button class="mobile-btn bomb-btn" id="mobile-bomb">💣</button>
+            <button class="mobile-btn skill-btn-mobile" id="mobile-skill">⚡</button>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/input.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/particle.js"></script>
+    <script src="js/bullet.js"></script>
+    <script src="js/powerup.js"></script>
+    <script src="js/enemy.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+    (function() {
+        var btns = document.querySelectorAll('.menu-btn');
+        console.log('页面加载完成，找到 ' + btns.length + ' 个 .menu-btn 按钮');
+        if (btns.length === 0) {
+            console.error('没有找到任何 .menu-btn 按钮！');
+        }
+    })();
+    </script>
+</body>
+</html>
